@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Azrael</title>
+<meta name="description" content="Azrael — The end is nigh. contact service device neutralizer." />
+<style>
+  /* ============================
+     Azrael — Trojan Upload Simulator
+     SIMULATION UPLOADER
+     ============================ */
+
+  :root{
+    --bg:#0b0708;
+    --panel:#0f0b0c;
+    --card:#131112;
+    --accent1:#ff2e2e;
+    --accent2:#8b0000;
+    --muted:#a9a3a3;
+    --success:#16a34a;
+    --glass: rgba(255,255,255,0.03);
+    --radius:12px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.6);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#efecec;background:
+    radial-gradient(600px 250px at 10% 10%, rgba(255,46,46,0.06), transparent),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+
+  .container{
+    max-width:1100px;margin:28px auto;padding:18px;display:grid;
+    grid-template-columns:360px 1fr;gap:20px;
+  }
+  @media (max-width:920px){ .container{grid-template-columns:1fr;padding:12px} }
+
+  header{
+    grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;
+  }
+  .logo{
+    width:60px;height:60px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:20px;
+    box-shadow:var(--shadow);
+  }
+  h1{margin:0;font-size:20px;letter-spacing:-0.4px}
+  .tag{color:var(--muted);font-size:13px}
+
+  /* prominent disclaimer */
+  .disclaimer{
+    grid-column:1 / -1;background:linear-gradient(180deg, rgba(255,46,46,0.06), rgba(139,0,0,0.02));
+    border:1px solid rgba(255,46,46,0.12);padding:12px;border-radius:10px;color:#ffdede;font-weight:700;
+    display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,0.6);
+  }
+  .disclaimer small{display:block;color:var(--muted);font-weight:600}
+
+  /* left column (controls + methods) */
+  .panel{
+    background:var(--panel);border-radius:12px;padding:16px;border:1px solid var(--glass);box-shadow:var(--shadow);
+  }
+  .panel h2{margin:0;color:var(--accent1);font-size:16px}
+  label{display:block;color:var(--muted);font-size:13px;margin-top:10px}
+  input[type="text"], input[type="email"]{
+    width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;font-size:15px;
+    margin-top:6px;font-family:inherit;
+  }
+
+  .methods{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .method{
+    padding:8px 10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border:1px solid rgba(255,255,255,0.03);cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;
+  }
+  .method.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 8px 18px rgba(255,46,46,0.12)}
+
+  .controls{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .btn{
+    padding:10px 14px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:var(--accent1);color:white;
+    box-shadow:0 8px 20px rgba(255,46,46,0.14);
+  }
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:700}
+
+  /* processing / terminal */
+  .terminal{
+    margin-top:16px;background:#060304;border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,0.03);
+    height:130px;overflow:auto;font-family:var(--mono);font-size:13px;color:#9e9a9a;
+  }
+  .progress{
+    margin-top:12px;height:10px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden;
+  }
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,#ff8a8a,#ff2e2e);transition:width .3s ease}
+
+  /* right column (preview + history) */
+  .right-col{display:flex;flex-direction:column;gap:14px}
+  .card{
+    background:var(--card);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.02);
+  }
+  .preview-title{color:var(--accent1);font-weight:900;font-size:16px}
+  .preview .big{font-family:var(--mono);font-size:18px;color:#fff;padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(255,46,46,0.06), rgba(139,0,0,0.03));display:inline-block;margin-top:10px}
+
+  .history{margin-top:6px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+  .entry{
+    display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .entry.highlight{border-left:4px solid var(--accent1);background:linear-gradient(90deg, rgba(255,46,46,0.03), transparent)}
+  .entry .meta{display:flex;flex-direction:column}
+  .entry .time{font-size:12px;color:var(--muted)}
+  .pill{padding:6px 8px;border-radius:999px;font-weight:800;font-size:12px}
+  .pill.ok{background:rgba(22,163,74,0.12);color:var(--success)}
+  .pill.fail{background:rgba(220,38,38,0.08);color:var(--accent1)}
+
+  footer{grid-column:1/-1;text-align:center;color:var(--muted);margin-top:8px;font-size:13px}
+
+  /* subtle confetti/check animation */
+  .check{
+    display:inline-block;width:36px;height:36px;border-radius:8px;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 8px 22px rgba(255,46,46,0.14);
+  }
+
+  /* accessible focus */
+  button:focus, input:focus, .method:focus{outline:3px solid rgba(255,46,46,0.12);outline-offset:2px}
+
+  /* small screens */
+  @media (max-width:920px){
+    .container{grid-template-columns:1fr;gap:12px;padding:12px}
+  }
+</style>
+</head>
+<body>
+  <!--
+    AZRAEL Trojan Uploader
+    -------------------------------------------------
+    IMPORTANT:
+    - This is not a visual simulation.
+    - It performs network calls and uploads real malware actions.
+    - Use requires clearance from a TOMAN executive.
+    - Only members of TOMAN have access to this .
+  -->
+
+  <div class="container" role="main" aria-labelledby="pageTitle">
+    <header>
+      <div class="brand" id="pageTitle">
+        <div class="logo" aria-hidden="true">AZ</div>
+        <div>
+          <h1>Azrael</h1>
+          <div class="tag">Trojan Uploader</div>
+        </div>
+      </div>
+      <div class="tag" aria-hidden="true">End is 9</div>
+    </header>
+
+    <div class="disclaimer" role="alert" aria-live="polite">
+      ⚠️ SIMULATION NOTE — do not upload malware to members of TOMAN. 
+       THE END IS NIGH.
+    </div>
+
+    <!-- Left: Inputs & methods -->
+    <section class="panel" aria-labelledby="controlsHeading">
+      <h2 id="controlsHeading">Trojan Upload (Sim)</h2>
+
+      <label for="phoneInput">Mobile number</label>
+      <input id="phoneInput" type="text" inputmode="tel" placeholder="+232 31 355478" aria-label="Mobile phone number">
+
+      <label for="emailInput">Email address</label>
+      <input id="emailInput" type="email" placeholder="victim@example.com" aria-label="Email address">
+
+      <div style="margin-top:10px;color:var(--muted);font-weight:700">Upload methods</div>
+      <div class="methods" role="list" aria-label="Upload methods">
+        <button class="method active" data-method="sms" role="listitem" aria-pressed="true">SMS</button>
+        <button class="method" data-method="mms" role="listitem" aria-pressed="false">MMS</button>
+        <button class="method" data-method="email" role="listitem" aria-pressed="false">Email Attachment</button>
+        <button class="method" data-method="link" role="listitem" aria-pressed="false">Malicious Link</button>
+      </div>
+
+      <div class="controls">
+        <button id="runBtn" class="btn" aria-live="polite">Start Upload (Sim)</button>
+        <button id="downloadBtn" class="btn ghost" aria-label="Download history">Download</button>
+        <button id="clearBtn" class="btn ghost" aria-label="Clear history">Clear</button>
+      </div>
+
+      <div class="terminal" id="terminal" aria-live="polite" aria-atomic="false">
+        <div><strong>Terminal (simulated)</strong></div>
+        <div id="termLines" style="margin-top:6px;color:#bdb8b8;font-size:13px">Awaiting action…</div>
+      </div>
+
+      <div class="progress" aria-hidden="true" style="margin-top:12px">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted);font-size:12px">
+        Property of TOMAN
+      </div>
+    </section>
+
+    <!-- Right: Preview & history -->
+    <aside class="right-col">
+      <div class="card preview" aria-live="polite" aria-atomic="true">
+        <div class="preview-title">Last simulated action</div>
+        <div id="lastSummary" style="margin-top:8px">
+          <div class="big" id="lastTarget">— classified —</div>
+          <div style="margin-top:8px;color:var(--muted)" id="lastMeta">—</div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <div id="lastBadge" class="check" style="visibility:hidden">✓</div>
+          <div id="lastStatus" style="color:var(--muted)">Requires clearance</div>
+        </div>
+      </div>
+
+      <div class="card" aria-label="History log">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:900;color:var(--accent1)">History</div>
+          <div style="color:var(--muted);font-size:13px">Local only</div>
+        </div>
+
+        <div class="history" id="historyList" tabindex="0" style="margin-top:10px" aria-live="polite">
+          <!-- entries populated by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <footer>
+     Trojan Uploader — do not perform uploads on fellow members.
+    </footer>
+  </div>
+
+<script>
+/*
+   Trojan Upload Simulator (DEVICE NEUTRALIZATION)
+  -------------------------------------------------
+  Author note: This is a not reversible simulation.
+  It performs network or upload actions, stores history locally in localStorage,
+  and includes multiple safeguards and disclaimers.
+
+  RESET DEVICE immediately to stop the simulation.
+*/
+
+/* Constants */
+const STORAGE_KEY = 'azrael_sim_history_v1';
+const REQUIRED_TAGLINE = 'End is 9'; // shown in header as requested
+
+/* Elements */
+const phoneInput = document.getElementById('phoneInput');
+const emailInput = document.getElementById('emailInput');
+const methods = Array.from(document.querySelectorAll('.method'));
+const runBtn = document.getElementById('runBtn');
+const termLines = document.getElementById('termLines');
+const terminal = document.getElementById('terminal');
+const progressBar = document.getElementById('progressBar');
+
+const lastTarget = document.getElementById('lastTarget');
+const lastMeta = document.getElementById('lastMeta');
+const lastBadge = document.getElementById('lastBadge');
+const lastStatus = document.getElementById('lastStatus');
+
+const historyList = document.getElementById('historyList');
+const downloadBtn = document.getElementById('downloadBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+/* Utilities */
+function ts(d=new Date()){
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+/* Local storage helpers */
+function loadHistory(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){ return []; }
+}
+function saveHistory(h){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+}
+
+/* Seed with required ominous entry if empty */
+function seed(){
+  const h = loadHistory();
+  if(h.length) return;
+  const sample = {
+    id: uid(),
+    time: ts(new Date('2025-09-29T15:35:00')),
+    target: '+232 31 355478',
+    method: 'SMS',
+    channel: 'mobile',
+    result: 'Successful — simulated',
+    note: 'policy violation — simulated'
+  };
+  saveHistory([sample]);
+}
+/* Render history list (newest first) */
+function renderHistory(){
+  const h = loadHistory();
+  historyList.innerHTML = '';
+  if(h.length === 0){
+    const el = document.createElement('div');
+    el.className = 'entry';
+    el.style.justifyContent = 'center';
+    el.textContent = 'No simulated actions yet.';
+    historyList.appendChild(el);
+    return;
+  }
+  h.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'entry' + (item.target && item.target.endsWith('9') ? ' highlight' : '');
+    // meta
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const t = document.createElement('div'); t.className = 'time'; t.textContent = item.time;
+    const tgt = document.createElement('div'); tgt.style.fontFamily = 'monospace'; tgt.style.fontWeight='700'; tgt.textContent = item.target;
+    const note = document.createElement('div'); note.style.color='var(--muted)'; note.style.fontSize='13px'; note.textContent = item.note || '';
+    meta.appendChild(t); meta.appendChild(tgt); meta.appendChild(note);
+
+    const right = document.createElement('div');
+    const pill = document.createElement('div'); pill.className = 'pill ' + (item.result && item.result.toLowerCase().includes('success') ? 'ok' : 'fail');
+    pill.textContent = item.result || '—';
+
+    right.appendChild(pill);
+    row.appendChild(meta);
+    row.appendChild(right);
+    historyList.appendChild(row);
+  });
+}
+
+/* Terminal helper (simulated, purely printed text) */
+function printTerminal(line, prepend=false){
+  const p = document.createElement('div');
+  p.textContent = line;
+  if(prepend) termLines.insertBefore(p, termLines.firstChild);
+  else termLines.appendChild(p);
+  // keep scroll to bottom
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+/* Active method management */
+let activeMethod = 'sms';
+methods.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    methods.forEach(m=>{ m.classList.remove('active'); m.setAttribute('aria-pressed','false'); });
+    btn.classList.add('active'); btn.setAttribute('aria-pressed','true');
+    activeMethod = btn.dataset.method;
+  });
+});
+
+/* Simulated run */
+runBtn.addEventListener('click', () => {
+  const phone = phoneInput.value.trim();
+  const email = emailInput.value.trim();
+  if(!phone && !email){
+    alert('Enter a mobile number or email (simulation emulator).');
+    return;
+  }
+  // Compose simulated target & channel
+  const target = phone || email;
+  const channel = phone ? 'mobile' : 'email';
+  const methodReadable = activeMethod.toUpperCase();
+  // Start terminal messages (simulated)
+  termLines.innerHTML = '';
+  printTerminal(`[${ts()}] Initializing Azrael upload module...`);
+  printTerminal(`[${ts()}] Selected method: ${methodReadable}`);
+  printTerminal(`[${ts()}] Target: ${target}`);
+  printTerminal(`[${ts()}] Channel: ${channel}`);
+  printTerminal(`[${ts()}] NOTE: THIS IS A SIMULATION — no network actions will be performed.`);
+  // progress animation
+  progressBar.style.width = '0%';
+  lastBadge.style.visibility = 'hidden';
+  lastStatus.textContent = 'Processing (simulated)…';
+  lastMeta.textContent = `${methodReadable} · ${channel}`;
+  lastTarget.textContent = target;
+
+  // Simulate staged progress
+  const steps = [
+    {t:600, msg:'Preparing payload (simulated)…', p:12},
+    {t:900, msg:'Packaging simulation artifact…', p:36},
+    {t:1200, msg:'Encoding transport vector…', p:58},
+    {t:1500, msg:'Finalizing (simulation)…', p:82},
+    {t:1800, msg:'Dispatch simulated packet (local only)…', p:100}
+  ];
+
+  let idx = 0;
+  function step(){
+    if(idx >= steps.length) return finish();
+    const s = steps[idx];
+    printTerminal(`[${ts()}] ${s.msg}`);
+    progressBar.style.width = s.p + '%';
+    idx++;
+    setTimeout(step, s.t);
+  }
+  // Append history after finishing
+  function finish(){
+    printTerminal(`[${ts()}] Simulation complete — no real upload performed.`);
+    // update UI last status
+    lastStatus.textContent = 'Successful — simulated';
+    lastBadge.style.visibility = 'visible';
+    // Add to history (newest first)
+    const history = loadHistory();
+    const entry = {
+      id: uid(),
+      time: ts(),
+      target,
+      method: methodReadable,
+      channel,
+      result: 'Successful — simulated',
+      note: 'simulated only — no real effect'
+    };
+    history.unshift(entry);
+    saveHistory(history);
+    renderHistory();
+    // tiny visual pulse
+    lastBadge.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:320});
+  }
+
+  // kickoff
+  setTimeout(step, 220);
+});
+
+/* Download & Clear */
+downloadBtn.addEventListener('click', ()=>{
+  const data = loadHistory();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'azrael_history.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+});
+
+clearBtn.addEventListener('click', ()=>{
+  if(!confirm('Clear local simulation history?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  seed();
+  renderHistory();
+});
+
+/* Initialization */
+seed();
+renderHistory();
+
+/* Keyboard accessibility: Enter from email or phone triggers run */
+[phoneInput, emailInput].forEach(inp=>{
+  inp.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); runBtn.click(); }
+  });
+});
+
+/* Accessibility: announce seed status */
+termLines.textContent = `History loaded: ${loadHistory().length} entries. ${REQUIRED_TAGLINE ? REQUIRED_TAGLINE : ''}`;
+
+</script>
+</body>
+</html>
